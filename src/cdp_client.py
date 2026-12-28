@@ -162,10 +162,11 @@ class ArenaCDPClient:
             await self.select_model(ws_url, model)
             await asyncio.sleep(0.5)
 
-        # Count existing assistant messages before sending
+        # Count existing assistant messages before sending (exclude TipTap/ProseMirror editor)
         count_pre_js = """
         (() => {
-            const msgs = document.querySelectorAll('.prose, [data-role="assistant"], .markdown');
+            const msgs = Array.from(document.querySelectorAll('.prose, [data-role="assistant"], .markdown'))
+                .filter(el => !el.classList.contains('ProseMirror') && !el.classList.contains('tiptap') && !el.closest('[contenteditable="true"]'));
             return msgs.length;
         })()
         """
@@ -218,14 +219,18 @@ class ArenaCDPClient:
         elapsed = 0.0
         await asyncio.sleep(3.0)
 
-        extract_js = """
-        (() => {
-            const elements = Array.from(document.querySelectorAll('.prose, [data-role="assistant"], .markdown'));
-            if (elements.length > 0) {
-                return elements[elements.length - 1].innerText.trim();
-            }
+        extract_js = f"""
+        (() => {{
+            const promptText = {escaped_prompt}.trim();
+            const elements = Array.from(document.querySelectorAll('.prose, [data-role="assistant"], .markdown'))
+                .filter(el => !el.classList.contains('ProseMirror') && !el.classList.contains('tiptap') && !el.closest('[contenteditable="true"]'))
+                .map(el => (el.innerText || '').trim())
+                .filter(text => text.length > 0 && text !== promptText);
+            if (elements.length > 0) {{
+                return elements[0];
+            }}
             return '';
-        })()
+        }})()
         """
 
         last_text = ""
@@ -237,7 +242,7 @@ class ArenaCDPClient:
 
             current_text = await self.evaluate_js(ws_url, extract_js)
             if isinstance(current_text, str) and current_text:
-                if current_text == last_text and len(current_text) > 30:
+                if current_text == last_text and len(current_text) > 10:
                     stable_count += 1
                     if stable_count >= 2:
                         return current_text
