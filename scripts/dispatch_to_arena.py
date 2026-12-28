@@ -65,7 +65,7 @@ def dispatch_task(title: str, objective: str, branch_name: str):
     )
     subprocess.run(["git", "-C", str(REPO_ROOT), "push", "origin", "master"], check=True)
     print(f"Dispatched task to origin/master successfully.")
-    print(f"Arena Cloud Agent can now pick up this task from https://github.com/mohammadalifatteh246-afk/Arena-agent")
+    print(f"Arena Cloud Agent can now pick up this task from https://github.com/dovahkiinv/Arena-agent_dova")
 
 
 if __name__ == "__main__":

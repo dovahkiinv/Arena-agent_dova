@@ -25,7 +25,8 @@ async def arena_status() -> str:
     if not is_running:
         return (
             "🔴 Chrome is NOT running on port 9222.\n"
-            "Action required: Run `D:\\Arena-agent\\scripts\\launch_chrome.bat` or launch Chrome with:\n"
+            "Action required: Run `scripts\\launch_chrome.bat` in "
+            f"`{REPO_ROOT}` or launch Chrome with:\n"
             "chrome.exe --remote-debugging-port=9222 https://arena.ai/direct"
         )
 
@@ -56,7 +57,7 @@ def arena_dispatch_task(title: str, objective: str, branch: str = "feature") -> 
     dispatch_script = REPO_ROOT / "scripts" / "dispatch_to_arena.py"
     try:
         res = subprocess.run(
-            ["python", str(dispatch_script), "--title", title, "--objective", objective, "--branch", branch],
+            [sys.executable, str(dispatch_script), "--title", title, "--objective", objective, "--branch", branch],
             capture_output=True,
             text=True,
             check=True
@@ -73,14 +74,14 @@ def arena_check_prs() -> str:
     """
     try:
         res = subprocess.run(
-            ["gh", "pr", "list", "--repo", "mohammadalifatteh246-afk/Arena-agent", "--json", "number,title,headRefName,url"],
+            ["gh", "pr", "list", "--repo", "dovahkiinv/Arena-agent_dova", "--json", "number,title,headRefName,url"],
             capture_output=True,
             text=True,
             check=True
         )
         prs = json.loads(res.stdout)
         if not prs:
-            return "No open Pull Requests found on mohammadalifatteh246-afk/Arena-agent."
+            return "No open Pull Requests found on dovahkiinv/Arena-agent_dova."
         summary = [f"Found {len(prs)} open Pull Request(s):"]
         for p in prs:
             summary.append(f"- PR #{p['number']}: {p['title']} ({p['url']})")

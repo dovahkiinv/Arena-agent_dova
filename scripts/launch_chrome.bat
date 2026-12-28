@@ -18,8 +18,9 @@ if %CHROME_PATH%=="" (
 )
 
 echo [INFO] Launching Chrome with Remote Debugging on port 9222...
-echo [INFO] Profile stored in D:\Arena-agent\user_data\chrome_profile
+set "PROFILE_DIR=%~dp0..\user_data\chrome_profile"
+echo [INFO] Profile stored in %PROFILE_DIR%
 echo [INFO] Opening https://arena.ai/direct
 
-start "" %CHROME_PATH% --remote-debugging-port=9222 --user-data-dir="D:\Arena-agent\user_data\chrome_profile" https://arena.ai/direct
+start "" %CHROME_PATH% --remote-debugging-port=9222 --user-data-dir="%PROFILE_DIR%" https://arena.ai/direct
 exit /b 0

@@ -12,7 +12,7 @@ def check_and_sync_prs():
     """
     print("Checking for Pull Requests opened by Arena Cloud Agent...")
     result = subprocess.run(
-        ["gh", "pr", "list", "--repo", "mohammadalifatteh246-afk/Arena-agent", "--json", "number,title,headRefName,author,url"],
+        ["gh", "pr", "list", "--repo", "dovahkiinv/Arena-agent_dova", "--json", "number,title,headRefName,author,url"],
         capture_output=True,
         text=True,
         check=True
